@@ -1,0 +1,83 @@
+Otari client HOWTO
+
+Short version, five steps.
+
+
+1. INSTALL RUST
+   Windows, Linux, macOS: https://rustup.rs
+   Reopen the terminal afterwards and check:
+       rustc --version
+
+2. FILL THE FILES
+   config.json already holds the sleep of one hour. Change it only if you want
+   a different pause between cycles.
+
+   proxy.txt is empty by default, which means a direct connection. Put one
+   proxy per line if you want to rotate:
+       http://user:pass@host:port
+       socks5://user:pass@host:port
+
+   apikey.txt and session.json are written by the bot. Leave them alone.
+
+3. BUILD
+       cargo build --release
+   or let the wrapper do it:
+       ./run.sh build
+
+4. RUN
+       ./run.sh run
+   The bot builds its own mailbox on temptami.com, registers the account, reads
+   the verification mail, confirms the address, signs in and mints an API key.
+   It then calls the gateway with that key to prove the key works before it is
+   written to apikey.txt.
+
+   One cycle makes one account and one key. The next cycle starts after the
+   sleep in config.json. Ctrl+C stops it.
+
+5. CHECK WITHOUT MAKING ANYTHING
+       ./run.sh probe
+       ./run.sh selftest
+
+   probe sends one sign in attempt with a fictional identity and prints the
+   status. Nothing is created. selftest checks the local helpers and never
+   touches the network.
+
+
+BACKGROUND
+----------
+
+       ./run.sh bg       start detached, log in otari-bot.log
+       ./run.sh screen   start inside a screen session
+       ./run.sh stop     stop the screen session and any detached process
+
+
+MAKE COMMANDS
+-------------
+
+       make build      cargo build
+       make run        cargo run
+       make release    cargo build --release
+       make start      release and run
+       make check      cargo check
+       make fmt        cargo fmt
+       make clean      cargo clean
+       make size       show the binary size
+
+
+WHERE THINGS GO
+---------------
+
+   apikey.txt      one minted key per line, appended after the gateway accepts it
+   session.json    mailbox, password, user id, organization id, key, device block
+   otari-bot.log   only written in background mode
+
+
+IF A CYCLE FAILS
+----------------
+
+The bot prints a red line with the reason in plain words and starts the next
+cycle after the same sleep. A key is never written before the gateway accepts
+it, so apikey.txt only ever holds keys that answered 200 on /key/plan.
+
+The mailbox domain must be temptami.com. If the inbox service hands out another
+domain the client asks again instead of registering there.
