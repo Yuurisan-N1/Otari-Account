@@ -1,0 +1,6 @@
+/target
+apikey.txt
+session.json
+src/support/consts/net.rs
+src/maildrop/
+src/net/client.rs
